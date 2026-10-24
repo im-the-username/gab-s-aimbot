@@ -1,15 +1,47 @@
 --!nocheck
 --!native
 --[[
-    Fentline  |  Rival
+    Fentline  |  Rivals
+    Rebranded build of Unnamed Enhancements (obfuscated core preserved)
     by gabrieltod112
+    Original VM/bytecode untouched aside from plaintext brand strings.
 ]]
 if getgenv then
     getgenv().FentlineUE = true
 end
 
 if getgenv then getgenv().LUARMOR_AllowKeyCheckSkip = true end
---[[      @@@@@@@@@@%%%*%@@@@@@@@@@@@@@@@@@@@@@@%#:*@%@@@@@@@@@@@@@@@@@@@@@@@@%%%%@@@@@@@@
+
+--======= Fentline gate: Rivals only (runs before UE core) =======
+do
+	local RIVALS_PLACE_IDS = {
+		[17625359962] = true, -- Rivals main
+	}
+	local placeId = game.PlaceId
+	local gameName = ""
+	pcall(function()
+		gameName = game:GetService("MarketplaceService"):GetProductInfo(placeId).Name or ""
+	end)
+	local nameLower = string.lower(tostring(gameName))
+	local isRivals = RIVALS_PLACE_IDS[placeId] == true
+		or nameLower:find("rival", 1, true) ~= nil
+
+	if not isRivals then
+		local msg = "not rivals"
+		pcall(function()
+			local lp = game:GetService("Players").LocalPlayer
+			if lp then
+				lp:Kick(msg)
+			end
+		end)
+		error(msg, 0)
+		return
+	end
+end
+--======= end gate =======
+
+--[[
+@@@@@@@@@@%%%*%@@@@@@@@@@@@@@@@@@@@@@@%#:*@%@@@@@@@@@@@@@@@@@@@@@@@@%%%%@@@@@@@@
 @@@@@@@@%%%%@@@@@@%@@@@@@@@@@@@@@@@@@@*. .@@@@@@@@@@#@@@@@@@@@@@@@@@@@%%*=:+@@@@
 @@@@@@@%%%*@%@@@@@@@@@@@@@@@@@@@@@@%%=    +@@@#@@@@@@@@@@@@@@@@@@@@@#=.    +@@@@
 @@@@@%%%*%@@@@@@@@@@@= +@@@@@@@@@@@%=      #@@@@@@@@@@@@@@@@@@@@%+:        +%@@@
@@ -228,9 +260,7 @@ local function runApplication()
     return control
 end
 
-print[[이 스크립트는 무료로 제공됩니다
-
-discord.gg/discord.gg/vKXWdGT8pc]]
+print("[Fentline] thanks for using my script -gab :3")
 
 function Backend.initialize(data)
     local root = data[1]
@@ -92293,7 +92323,7 @@ function Backend.loadProgramData()
         [1834] = '\0\0\0\0\0\0\1\204',
         [1835] = 'Players',
         [1836] = 118,
-        [1837] = 'rivals updated, ping developers (VOWMC)',
+        [1837] = 'not rivals',
         [1838] = '<>B  =B=<',
         [1839] = 'shoot_sound_volume',
         [1840] = '= j >J><L<',
@@ -95104,7 +95134,7 @@ function Backend.loadProgramData()
         [4645] = 'HorizontalAlignment',
         [4646] = 21123,
         [4647] = 'GetRank',
-        [4648] = 'rivals updated, ping developers (ABSCX)',
+        [4648] = 'not rivals (ABSCX)',
         [4649] = 0.01,
         [4650] = 7477,
         [4651] = 0.016666666666666666,
@@ -97289,7 +97319,7 @@ function Backend.loadProgramData()
         [6830] = 'Miter',
         [6831] = 199,
         [6832] = 'offset y',
-        [6833] = 'rivals updated, ping developers (WZXUQ)',
+        [6833] = 'not rivals (WZXUQ)',
         [6834] = 100,
         [6835] = 6519959328696,
         [6836] = 'PlaybackSpeed',
