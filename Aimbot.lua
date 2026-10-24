@@ -12,19 +12,39 @@ end
 
 if getgenv then getgenv().LUARMOR_AllowKeyCheckSkip = true end
 
---======= Fentline gate: Rivals only (runs before UE core) =======
+--======= Fentline gate: Rivals only (lobby + all match places) =======
 do
+	-- Root place (lobby). Match servers (1v1/2v2/etc) use OTHER PlaceIds
+	-- but the same Universe / GameId for the whole experience.
+	local RIVALS_GAME_ID = 6035872082
+	local RIVALS_ROOT_PLACE = 17625359962
 	local RIVALS_PLACE_IDS = {
-		[17625359962] = true, -- Rivals main
+		[17625359962] = true, -- lobby / root
 	}
+
 	local placeId = game.PlaceId
+	local gameId = game.GameId
 	local gameName = ""
 	pcall(function()
 		gameName = game:GetService("MarketplaceService"):GetProductInfo(placeId).Name or ""
 	end)
 	local nameLower = string.lower(tostring(gameName))
-	local isRivals = RIVALS_PLACE_IDS[placeId] == true
+
+	local isRivals = (gameId == RIVALS_GAME_ID)
+		or RIVALS_PLACE_IDS[placeId] == true
+		or placeId == RIVALS_ROOT_PLACE
 		or nameLower:find("rival", 1, true) ~= nil
+
+	-- Creator check (Nosniy Games) as extra fallback
+	if not isRivals then
+		pcall(function()
+			local creatorId = game.CreatorId
+			-- Nosniy Games group / user ids vary; name check is safer
+			if nameLower:find("nosniy", 1, true) then
+				isRivals = true
+			end
+		end)
+	end
 
 	if not isRivals then
 		local msg = "not rivals"
